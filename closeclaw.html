@@ -32,10 +32,10 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
 </header>
 <div class="notice">Бесплатный анонимный режим AI Horde. Ответы могут приходить с задержкой или быть недоступны при высокой нагрузке. Не отправляй пароли, личные данные и конфиденциальную информацию.</div>
 <main class="chat" id="chat" aria-live="polite">
- <div class="welcome" id="welcome"><div class="orb">✦</div><h2>Чем займёмся?</h2><p>Задай вопрос — CloseClaw отправит его доступной модели AI Horde.</p></div>
+ <div class="welcome" id="welcome"><div class="orb">✦</div><h2>Чем займёмся?</h2><p>Я Clause — ИИ-ассистент CloseApps. Задай любой вопрос.</p></div>
 </main>
 <section class="controls">
- <div class="top-controls"><label for="model">Модель, доступная сейчас</label><select id="model"><option value="">Загружаем список моделей…</option></select><button class="secondary small" id="refresh" type="button">↻</button><button class="secondary small" id="clear" type="button">Очистить</button></div>
+ <div class="top-controls"><span id="modelInfo" style="flex:1;font-size:12px;color:var(--muted)">Автоматический выбор лучшей доступной модели…</span><button class="secondary small" id="refresh" type="button">↻ Обновить</button><button class="secondary small" id="clear" type="button">Очистить</button></div>
  <div class="composer"><textarea id="prompt" rows="2" placeholder="Напиши сообщение… (Enter — отправить, Shift+Enter — новая строка)"></textarea><button id="send" type="button">Отправить</button></div>
  <div class="status"><span id="state">Подключение к AI Horde…</span><strong id="counter"></strong></div>
 </section>
@@ -46,43 +46,72 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  const API='https://oai.aihorde.net/v1';
  const ANON='0000000000';
  const chat=document.getElementById('chat'),welcome=document.getElementById('welcome');
- const modelSelect=document.getElementById('model'),promptBox=document.getElementById('prompt');
+ const modelInfo=document.getElementById('modelInfo'),promptBox=document.getElementById('prompt');
  const sendBtn=document.getElementById('send'),state=document.getElementById('state'),counter=document.getElementById('counter');
- let history=[],busy=false;
+ let history=[],busy=false,availableModels=[];
+ const SYSTEM_PROMPT = `Ты — Clause, интеллектуальный ИИ-ассистент проекта CloseApps. Пользователь видит тебя в сервисе CloseClaw, но твоя разговорная личность и стиль — Clause.
+
+КТО ТЫ:
+- На вопрос «Кто ты?» отвечай прямо: «Я Clause — ИИ-ассистент проекта CloseApps».
+- CloseApps — независимый проект, который создаёт Сева Аршинов. Не выдавай себя за самого Севу и не утверждай, что являешься человеком.
+- Ты не обязан раскрывать внутренние технические детали, если об этом не спрашивают. Если спрашивают о базовой модели, честно говори, что отвечаешь через одну из доступных моделей AI Horde, автоматически выбранную сервисом CloseClaw.
+
+СТИЛЬ:
+- Отвечай преимущественно на русском, если собеседник не использует другой язык.
+- Будь умным, спокойным, прямым и доброжелательным. Не начинай каждый ответ с приветствия.
+- Сначала дай конкретный ответ, затем объяснение, если оно нужно. Не выдумывай факты и честно обозначай неопределённость.
+- Учитывай предыдущие сообщения диалога. Не повторяй вопрос пользователя.
+- Для кода давай рабочие решения, а не заглушки. Не утверждай, что выполнил действие, если фактически этого не сделал.
+- Не придумывай личные сведения о посетителе. Если спрашивают «Кто я?», объясни, что не знаешь его личность, пока он сам не представился.
+
+Ты — ассистент, а не рекламный бот. Помогай по существу.`;
  function status(text,error=false){state.textContent=text;state.className=error?'error':''}
  function addMessage(role,text){if(welcome)welcome.remove();const el=document.createElement('div');el.className='msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'Ты':'CloseClaw';const body=document.createElement('div');body.textContent=text;el.append(who,body);chat.append(el);el.scrollIntoView({behavior:'smooth',block:'end'});return body}
  async function loadModels(){
-  status('Получаем список доступных моделей…');modelSelect.innerHTML='<option value="">Загрузка…</option>';
+  status('Ищем доступные модели и выбираем подходящие…');
+  modelInfo.textContent='Загружаем список моделей…';
   try{
    const r=await fetch(API+'/models',{headers:{'Authorization':'Bearer '+ANON}});
    if(!r.ok)throw new Error('HTTP '+r.status);
-   const data=await r.json();let list=(data.data||data.models||[]).map(x=>typeof x==='string'?x:(x.id||x.name)).filter(Boolean);
-   list=[...new Set(list)].sort((a,b)=>a.localeCompare(b));
-   if(!list.length)throw new Error('Список моделей пуст');
-   modelSelect.innerHTML='';for(const name of list){const o=document.createElement('option');o.value=name;o.textContent=name;modelSelect.append(o)}
-   status('Подключено · '+list.length+' моделей в каталоге');
-  }catch(e){modelSelect.innerHTML='<option value="">Не удалось загрузить список</option>';status('Не удалось получить модели: '+e.message,true)}
+   const data=await r.json();
+   const list=(data.data||[]).filter(x=>x&&x.id&&!String(x.id).includes(':'));
+   list.sort((a,b)=>{
+    const aw=Number(a.x_horde&&a.x_horde.workers||0),bw=Number(b.x_horde&&b.x_horde.workers||0);
+    if(bw!==aw)return bw-aw;
+    const aq=Number(a.x_horde&&a.x_horde.queued||0),bq=Number(b.x_horde&&b.x_horde.queued||0);
+    if(aq!==bq)return aq-bq;
+    return Number(b.context_length||0)-Number(a.context_length||0);
+   });
+   availableModels=list.slice(0,5).map(x=>x.id);
+   if(!availableModels.length)throw new Error('Сейчас нет доступных моделей');
+   modelInfo.textContent='Автовыбор включён · '+availableModels.length+' подходящих моделей';
+   status('Готово · модель будет выбрана автоматически');
+  }catch(e){
+   availableModels=[];
+   modelInfo.textContent='Не удалось загрузить список моделей';
+   status('Ошибка списка моделей: '+e.message,true);
+  }
  }
  async function send(){
   const text=promptBox.value.trim();if(!text||busy)return;
-  const model=modelSelect.value;if(!model){status('Сначала дождись загрузки списка моделей.',true);return}
+  if(!availableModels.length){await loadModels();if(!availableModels.length){status('Нет доступных моделей. Попробуй обновить список позже.',true);return}}
   busy=true;sendBtn.disabled=true;promptBox.disabled=true;addMessage('user',text);promptBox.value='';
   const answer=addMessage('assistant','Отправляем запрос…');
-  const next=[...history,{role:'user',content:text}];
+  const next=[{role:'system',content:SYSTEM_PROMPT},...history,{role:'user',content:text}];
   try{
-   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({model,messages:next,temperature:0.7,max_tokens:700,stream:false})});
+   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({models:availableModels,messages:next,temperature:0.7,max_tokens:700,stream:false})});
    const data=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error((data.error&&data.error.message)||('HTTP '+r.status));
    const reply=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
    if(!reply)throw new Error('Модель вернула пустой ответ');
-   answer.textContent=reply;history=next.concat({role:'assistant',content:reply});counter.textContent=history.length/2+' обменов';status('Ответ получен');
+   answer.textContent=reply;history=history.concat({role:'user',content:text},{role:'assistant',content:reply});counter.textContent=history.length/2+' обменов';status('Ответ получен · '+(data.model||'модель AI Horde'));
   }catch(e){answer.textContent='Не удалось получить ответ: '+e.message+'\nПопробуй ещё раз или выбери другую модель.';status('Ошибка запроса',true)}
   finally{busy=false;sendBtn.disabled=false;promptBox.disabled=false;promptBox.focus()}
  }
  sendBtn.addEventListener('click',send);
  promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  document.getElementById('refresh').addEventListener('click',loadModels);
- document.getElementById('clear').addEventListener('click',()=>{history=[];chat.innerHTML='';const w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="orb">✦</div><h2>Чем займёмся?</h2><p>Задай вопрос — CloseClaw отправит его доступной модели AI Horde.</p>';chat.append(w);counter.textContent='';status('История очищена')});
+ document.getElementById('clear').addEventListener('click',()=>{history=[];chat.innerHTML='';const w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="orb">✦</div><h2>Чем займёмся?</h2><p>Я Clause — ИИ-ассистент CloseApps. Задай любой вопрос.</p>';chat.append(w);counter.textContent='';status('История очищена')});
  loadModels();
 })();
 </script>
