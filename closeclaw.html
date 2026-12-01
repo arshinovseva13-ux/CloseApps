@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>CloseClaw — AI Chat</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#26344a;--text:#edf2ff;--muted:#9aa9c1;--accent:#9c83ff;--accent2:#6f5be8;--danger:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#26335b 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{max-width:920px;margin:auto;padding:22px 16px 36px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a18bff,#5744c9);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 30px #6752d944}.brand h1{font-size:20px;margin:0;letter-spacing:.2px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.notice{margin:16px 0 12px;padding:11px 13px;border:1px solid #554b87;background:#19182d;border-radius:12px;color:#d7d0ff;font-size:13px}
+.chat{flex:1;min-height:360px;display:flex;flex-direction:column;gap:14px;padding:18px 0}
+.welcome{margin:auto;text-align:center;max-width:540px;padding:30px 12px}.welcome .orb{font-size:38px}.welcome h2{font-size:24px;margin:10px 0 6px}.welcome p{color:var(--muted);margin:0}
+.msg{max-width:84%;padding:12px 15px;border:1px solid var(--line);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#28244a;border-color:#51458b;border-bottom-right-radius:5px}.msg.assistant{align-self:flex-start;background:var(--panel);border-bottom-left-radius:5px}.msg .who{font-size:11px;color:var(--muted);margin-bottom:5px}
+.controls{border:1px solid var(--line);background:#0e1625;border-radius:18px;padding:12px}
+.top-controls{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top-controls label{font-size:12px;color:var(--muted)}select,button,textarea{font:inherit}select{flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px}
+.composer{display:flex;gap:10px;align-items:flex-end}textarea{flex:1;resize:vertical;min-height:54px;max-height:180px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}textarea:focus,select:focus{border-color:var(--accent)}
+button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:500}.small{padding:7px 10px;font-size:12px}
+.status{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;padding:9px 3px 0}.status strong{font-weight:500}.error{color:var(--danger)}footer{text-align:center;color:#718099;font-size:11px;padding-top:16px}
+@media(max-width:600px){.shell{padding:12px 10px 20px}.pill{display:none}.msg{max-width:94%}.composer{gap:7px}button#send{padding:12px}.top-controls{flex-wrap:wrap}.top-controls label{width:100%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="logo">🐾</div><div><h1>CloseClaw</h1><p>AI chat · CloseApps</p></div></div>
+ <span class="pill">Работает через интернет</span>
+</header>
+<div class="notice">Бесплатный анонимный режим AI Horde. Ответы могут приходить с задержкой или быть недоступны при высокой нагрузке. Не отправляй пароли, личные данные и конфиденциальную информацию.</div>
+<main class="chat" id="chat" aria-live="polite">
+ <div class="welcome" id="welcome"><div class="orb">✦</div><h2>Чем займёмся?</h2><p>Задай вопрос — CloseClaw отправит его доступной модели AI Horde.</p></div>
+</main>
+<section class="controls">
+ <div class="top-controls"><label for="model">Модель, доступная сейчас</label><select id="model"><option value="">Загружаем список моделей…</option></select><button class="secondary small" id="refresh" type="button">↻</button><button class="secondary small" id="clear" type="button">Очистить</button></div>
+ <div class="composer"><textarea id="prompt" rows="2" placeholder="Напиши сообщение… (Enter — отправить, Shift+Enter — новая строка)"></textarea><button id="send" type="button">Отправить</button></div>
+ <div class="status"><span id="state">Подключение к AI Horde…</span><strong id="counter"></strong></div>
+</section>
+<footer>CloseClaw · экспериментальная бесплатная интеграция · AI Horde</footer>
+</div>
+<script>
+(() => {
+ const API='https://oai.aihorde.net/v1';
+ const ANON='0000000000';
+ const chat=document.getElementById('chat'),welcome=document.getElementById('welcome');
+ const modelSelect=document.getElementById('model'),promptBox=document.getElementById('prompt');
+ const sendBtn=document.getElementById('send'),state=document.getElementById('state'),counter=document.getElementById('counter');
+ let history=[],busy=false;
+ function status(text,error=false){state.textContent=text;state.className=error?'error':''}
+ function addMessage(role,text){if(welcome)welcome.remove();const el=document.createElement('div');el.className='msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'Ты':'CloseClaw';const body=document.createElement('div');body.textContent=text;el.append(who,body);chat.append(el);el.scrollIntoView({behavior:'smooth',block:'end'});return body}
+ async function loadModels(){
+  status('Получаем список доступных моделей…');modelSelect.innerHTML='<option value="">Загрузка…</option>';
+  try{
+   const r=await fetch(API+'/models',{headers:{'Authorization':'Bearer '+ANON}});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const data=await r.json();let list=(data.data||data.models||[]).map(x=>typeof x==='string'?x:(x.id||x.name)).filter(Boolean);
+   list=[...new Set(list)].sort((a,b)=>a.localeCompare(b));
+   if(!list.length)throw new Error('Список моделей пуст');
+   modelSelect.innerHTML='';for(const name of list){const o=document.createElement('option');o.value=name;o.textContent=name;modelSelect.append(o)}
+   status('Подключено · '+list.length+' моделей в каталоге');
+  }catch(e){modelSelect.innerHTML='<option value="">Не удалось загрузить список</option>';status('Не удалось получить модели: '+e.message,true)}
+ }
+ async function send(){
+  const text=promptBox.value.trim();if(!text||busy)return;
+  const model=modelSelect.value;if(!model){status('Сначала дождись загрузки списка моделей.',true);return}
+  busy=true;sendBtn.disabled=true;promptBox.disabled=true;addMessage('user',text);promptBox.value='';
+  const answer=addMessage('assistant','Отправляем запрос…');
+  const next=[...history,{role:'user',content:text}];
+  try{
+   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({model,messages:next,temperature:0.7,max_tokens:700,stream:false})});
+   const data=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error((data.error&&data.error.message)||('HTTP '+r.status));
+   const reply=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+   if(!reply)throw new Error('Модель вернула пустой ответ');
+   answer.textContent=reply;history=next.concat({role:'assistant',content:reply});counter.textContent=history.length/2+' обменов';status('Ответ получен');
+  }catch(e){answer.textContent='Не удалось получить ответ: '+e.message+'\nПопробуй ещё раз или выбери другую модель.';status('Ошибка запроса',true)}
+  finally{busy=false;sendBtn.disabled=false;promptBox.disabled=false;promptBox.focus()}
+ }
+ sendBtn.addEventListener('click',send);
+ promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+ document.getElementById('refresh').addEventListener('click',loadModels);
+ document.getElementById('clear').addEventListener('click',()=>{history=[];chat.innerHTML='';const w=document.createElement('div');w.className='welcome';w.innerHTML='<div class="orb">✦</div><h2>Чем займёмся?</h2><p>Задай вопрос — CloseClaw отправит его доступной модели AI Horde.</p>';chat.append(w);counter.textContent='';status('История очищена')});
+ loadModels();
+})();
+</script>
+</body>
+</html>
