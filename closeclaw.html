@@ -111,10 +111,11 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  const STOP=new Set('и в во на для по с со к ко от до из за о об обо это эта этот эти тот та те мне мне нужно надо хочу ищу найти приложение программа сервис где чтобы как можно ли мне бы пожалуйста'.split(' '));
  const SYNONYMS=[
   [/сайт|страниц|лендинг|веб.?проект|веб.?страниц|website|webpage/i,'сайт конструктор сайтов html css дизайн шаблон'],
-  [/код|программ|разработ|скрипт|ide|редактор/i,'код программирование редактор кода html css javascript ide'],
+  [/код|программ|разработ|скрипт|ide/i,'код программирование редактор кода html css javascript ide'],
   [/ии|ai|нейросет|искусственн интеллект|модель|обучени.*модел/i,'ai искусственный интеллект нейросеть модели чат обучение датасет'],
   [/видео|ролик|монтаж|клип/i,'видеоредактор видео монтаж таймлайн эффекты экспорт'],
   [/музык|песн|битмей|бит|мелоди|аккорд|нот/i,'музыка музыкальный битмейкинг секвенсор синтезатор ноты аккорды метроном'],
+  [/японск.*шахмат|сёги|shogi/i,'сёги японские шахматы shogi'],
   [/шахмат|chess|матч против компьютера/i,'шахматы шахматный движок stockfish'],
   [/кубик|рубик|rubik/i,'кубик рубика головоломка 3d куб'],
   [/мем|прикол|картинк.*подпис/i,'мемы генератор мемов изображения подписи png'],
@@ -125,7 +126,6 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   [/игр.*созда|созда.*игр|game.?maker|платформер/i,'конструктор игр gameforge 2d платформер редактор уровней'],
   [/кроссворд/i,'кроссворды конструктор разгадывать печать'],
   [/перевест.*файл|формат.*файл|конвертац/i,'конвертер файлов форматы документов'],
-  [/японск.*шахмат|сёги|shogi/i,'сёги японские шахматы'],
   [/шашк/i,'шашки международные шашки 10x10'],
   [/парол|секрет.*хран|api.?ключ/i,'генератор паролей хранилище ключей шифрование'],
   [/текст.*анализ|символ.*слов|слов.*символ/i,'анализ текста счётчик символов слов скорость печати'],
@@ -149,7 +149,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
     if(title.includes(t))score+=7;
     else if(search.includes(t))score+=4;
     else if(desc.includes(t))score+=2;
-    else if([...all].some(x=>x.startsWith(t)||t.startsWith(x)))score+=1;
+    else if(t.length>=5&&[...all].some(x=>x.startsWith(t)||t.startsWith(x)))score+=1;
    });
    return {app,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,18).map(x=>x.app);
@@ -203,7 +203,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    });
    target.parentElement.append(wrap);
   }
-  return target.textContent;
+  return target.textContent+(valid.length?'\nНайденные приложения: '+valid.map(x=>x.app.title+' ['+x.app.id+']').join('; '):'');
  }
  async function send(){
   const text=promptBox.value.trim();if(!text||busy)return;
@@ -211,7 +211,8 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   if(!appCatalogue.length)await loadCatalogue();
   busy=true;sendBtn.disabled=true;promptBox.disabled=true;addMessage('user',text);promptBox.value='';
   const answer=addMessage('assistant','Анализирую запрос и ищу подходящие приложения…');
-  const candidates=rankApps(text);
+  const searchContext=text+' '+history.slice(-4).map(x=>x.content).join(' ');
+  const candidates=rankApps(searchContext);
   const catalogContext='КАНДИДАТЫ ИЗ РЕАЛЬНОГО КАТАЛОГА CLOSEAPPS (выбирай только из этого списка):\n'+JSON.stringify(candidates.map(a=>({id:a.id,title:a.title,description:a.desc,keywords:a.search,category:a.category})));
   const next=[{role:'system',content:SYSTEM_PROMPT},{role:'system',content:catalogContext},...history,{role:'user',content:text}];
   try{
