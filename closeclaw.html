@@ -31,20 +31,21 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  <div class="brand"><div class="logo">🐾</div><div><h1>CloseClaw</h1><p>AI chat · CloseApps</p></div></div>
  <span class="pill">Работает через интернет</span>
 </header>
-<div class="notice">Бесплатный анонимный режим AI Horde. Ответы могут приходить с задержкой или быть недоступны при высокой нагрузке. Не отправляй пароли, личные данные и конфиденциальную информацию.</div>
+<div class="notice">Основной ИИ — Vireonix: бесплатный доступ без аккаунта и API-ключа. Если он недоступен, CloseClaw автоматически переключится на AI Horde. Не отправляй пароли, личные данные и конфиденциальную информацию.</div>
 <main class="chat" id="chat" aria-live="polite">
  <div class="welcome" id="welcome"><div class="orb">✦</div><h2>Чем займёмся?</h2><p>Я Clause — ИИ-ассистент CloseApps. Опиши задачу своими словами — я подберу подходящее приложение из каталога.</p></div>
 </main>
 <section class="controls">
- <div class="top-controls"><span id="modelInfo" style="flex:1;font-size:12px;color:var(--muted)">Автоматический выбор лучшей доступной модели…</span><button class="secondary small" id="refresh" type="button">↻ Обновить</button><button class="secondary small" id="clear" type="button">Очистить</button></div>
+ <div class="top-controls"><span id="modelInfo" style="flex:1;font-size:12px;color:var(--muted)">Vireonix — основной · AI Horde — резервный</span><button class="secondary small" id="refresh" type="button">↻ Проверить резерв</button><button class="secondary small" id="clear" type="button">Очистить</button></div>
  <div class="catalogue-note" id="catalogueInfo">Подключаем каталог приложений CloseApps…</div><div class="composer"><textarea id="prompt" rows="2" placeholder="Напиши сообщение… (Enter — отправить, Shift+Enter — новая строка)"></textarea><button id="send" type="button">Отправить</button></div>
- <div class="status"><span id="state">Подключение к AI Horde…</span><strong id="counter"></strong></div>
+ <div class="status"><span id="state">Основной провайдер: Vireonix · резерв: AI Horde</span><strong id="counter"></strong></div>
 </section>
-<footer>CloseClaw · экспериментальная бесплатная интеграция · AI Horde</footer>
+<footer>CloseClaw · Vireonix (основной) · AI Horde (резервный)</footer>
 </div>
 <script>
 (() => {
- const API='https://oai.aihorde.net/v1';
+ const VIREONIX='https://vireonix.ai/v1';
+ const HORDE='https://oai.aihorde.net/v1';
  const ANON='0000000000';
  const chat=document.getElementById('chat'),welcome=document.getElementById('welcome');
  const modelInfo=document.getElementById('modelInfo'),promptBox=document.getElementById('prompt');
@@ -55,7 +56,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
 КТО ТЫ:
 - На вопрос «Кто ты?» отвечай: «Я Clause — ИИ-ассистент проекта CloseApps».
 - CloseApps создаёт Сева Аршинов. Не выдавай себя за Севу или за человека.
-- Если спрашивают о базовой модели, честно говори, что CloseClaw автоматически выбирает доступную модель AI Horde.
+- Если спрашивают о базовой модели, честно говори: сначала CloseClaw обращается к Vireonix с автоматическим выбором модели; если он недоступен, переключается на AI Horde. Конкретную модель называй только по ответу сервера.
 - Не придумывай личность посетителя. На вопрос «Кто я?» скажи, что не знаешь, пока он сам не представился.
 
 СТИЛЬ:
@@ -81,10 +82,10 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  function status(text,error=false){state.textContent=text;state.className=error?'error':''}
  function addMessage(role,text){if(welcome)welcome.remove();const el=document.createElement('div');el.className='msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'Ты':'CloseClaw';const body=document.createElement('div');body.textContent=text;el.append(who,body);chat.append(el);el.scrollIntoView({behavior:'smooth',block:'end'});return body}
  async function loadModels(){
-  status('Ищем доступные модели и выбираем подходящие…');
-  modelInfo.textContent='Загружаем список моделей…';
+  status('Проверяем резервный AI Horde…');
+  modelInfo.textContent='Vireonix — основной · проверяем AI Horde как резерв';
   try{
-   const r=await fetch(API+'/models',{headers:{'Authorization':'Bearer '+ANON}});
+   const r=await fetch(HORDE+'/models',{headers:{'Authorization':'Bearer '+ANON}});
    if(!r.ok)throw new Error('HTTP '+r.status);
    const data=await r.json();
    const list=(data.data||[]).filter(x=>x&&x.id&&!String(x.id).includes(':'));
@@ -97,12 +98,12 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    });
    availableModels=list.slice(0,5).map(x=>x.id);
    if(!availableModels.length)throw new Error('Сейчас нет доступных моделей');
-   modelInfo.textContent='Автовыбор включён · '+availableModels.length+' подходящих моделей';
-   status('Готово · модель будет выбрана автоматически');
+   modelInfo.textContent='Vireonix — основной · AI Horde готов как резерв ('+availableModels.length+' моделей)';
+   status('Готово · основной Vireonix, резерв AI Horde');
   }catch(e){
    availableModels=[];
-   modelInfo.textContent='Не удалось загрузить список моделей';
-   status('Ошибка списка моделей: '+e.message,true);
+   modelInfo.textContent='Vireonix — основной · AI Horde пока недоступен';
+   status('Резерв AI Horde недоступен: '+e.message+' · Vireonix всё ещё можно использовать',true);
   }
  }
 
@@ -281,7 +282,6 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  }
  async function send(){
   const text=promptBox.value.trim();if(!text||busy)return;
-  if(!availableModels.length){await loadModels();if(!availableModels.length){status('Нет доступных моделей. Попробуй обновить список позже.',true);return}}
   if(!appCatalogue.length)await loadCatalogue();
   busy=true;sendBtn.disabled=true;promptBox.disabled=true;addMessage('user',text);promptBox.value='';
   const answer=addMessage('assistant','Подключаю каталог и анализирую исходный код приложений…');
@@ -298,14 +298,25 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    const catalogContext='РЕЗУЛЬТАТЫ ПОИСКА ПО РЕАЛЬНОМУ КОДУ ПРИЛОЖЕНИЙ CLOSEAPPS. В каталоге '+appCatalogue.length+' приложений. Ниже только наиболее вероятные кандидаты. Изучи их реальные элементы интерфейса и фрагменты JavaScript/HTML, чтобы определить фактические возможности. Не делай вывод о функции только по названию. Если исходный код не загрузился, не приписывай приложению неподтверждённые возможности.\\n'+JSON.stringify(candidateData);
    answer.textContent='Код изучен. Проверяю, какие приложения действительно подходят…';
    const next=[{role:'system',content:SYSTEM_PROMPT},{role:'system',content:catalogContext},...history,{role:'user',content:text}];
-   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({models:availableModels,messages:next,temperature:0.25,max_tokens:1100,stream:false})});
-   const data=await r.json().catch(()=>({}));
-   if(!r.ok)throw new Error((data.error&&data.error.message)||('HTTP '+r.status));
+   let data=null,provider='Vireonix',primaryError=null;
+   try{
+    const r=await fetch(VIREONIX+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'auto',messages:next,temperature:0.25,max_tokens:1100,stream:false})});
+    data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error((data.error&&data.error.message)||('HTTP '+r.status));
+   }catch(e){
+    primaryError=e;
+    provider='AI Horde';
+    if(!availableModels.length)await loadModels();
+    if(!availableModels.length)throw new Error('Vireonix: '+(primaryError.message||'ошибка соединения')+'; AI Horde также недоступен');
+    const fallback=await fetch(HORDE+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({models:availableModels,messages:next,temperature:0.25,max_tokens:1100,stream:false})});
+    data=await fallback.json().catch(()=>({}));
+    if(!fallback.ok)throw new Error('Vireonix: '+(primaryError.message||'ошибка')+'; AI Horde: '+((data.error&&data.error.message)||('HTTP '+fallback.status)));
+   }
    const reply=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-   if(!reply)throw new Error('Модель вернула пустой ответ');
+   if(!reply)throw new Error(provider+' вернул пустой ответ');
    const plain=renderAssistantReply(answer,reply,candidates);
    history=history.concat({role:'user',content:text},{role:'assistant',content:plain});
-   counter.textContent=history.length/2+' обменов';status('Ответ получен · '+(data.model||'модель AI Horde'));
+   counter.textContent=history.length/2+' обменов';status('Ответ получен · '+provider+' · '+(data.model||'модель auto'));
   }catch(e){answer.textContent='Не удалось выполнить поиск или получить ответ: '+e.message+'\\nПопробуй ещё раз позже.';status('Ошибка поиска/запроса',true)}
   finally{busy=false;sendBtn.disabled=false;promptBox.disabled=false;promptBox.focus()}
  }
