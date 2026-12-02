@@ -1,0 +1,620 @@
+{
+  "schema_version": "1.0",
+  "catalogue": "CloseApps",
+  "description": "Официальный каталог 68 приложений CloseApps для Clause / CloseClaw. Используй title, description и keywords для поиска. Не выдумывай функции, которых нет в описании.",
+  "count": 68,
+  "apps": [
+    {
+      "id": "close-draughts",
+      "title": "Close Draughts",
+      "description": "Международные шашки 10×10 против собственного движка CDE. Обязательные взятия, длинные дамки, выбор стороны и уровня сложности.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/draughts.html",
+      "category": "chess",
+      "icon": "◉",
+      "keywords": "close draughts engine шашки международные 10x10 движок компьютерный соперник дамка обязательное взятие cde"
+    },
+    {
+      "id": "67-universe",
+      "title": "67 Universe",
+      "description": "Мемная вселенная Six Seven: интерактивная арена, реакционная игра 67 Rush, генератор мемов PNG и локальные рекорды.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/67-universe/",
+      "category": "games",
+      "icon": "67",
+      "keywords": "67 universe six seven 6 7 мем мемы мемная вселенная clicker rush генератор мемов sixseven"
+    },
+    {
+      "id": "close-html-colab-68",
+      "title": "Close HTML Colab",
+      "description": "Интерактивный HTML Notebook: отдельные HTML, CSS и JavaScript-ячейки, запуск, предпросмотр, консоль, автосохранение и экспорт готовых проектов.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/html-colab.html",
+      "category": "tools",
+      "icon": "🧪",
+      "keywords": "close html colab html css javascript notebook блокнот веб разработка сайты приложения системы код редактор preview"
+    },
+    {
+      "id": "close-shogi",
+      "title": "Close Shogi",
+      "description": "Японские шахматы сёги для двух игроков на одном устройстве. Доска 9×9, ходы, взятия, превращения и резерв фигур.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/shogi.html",
+      "category": "chess",
+      "icon": "将",
+      "keywords": "close shogi сёги японские шахматы shogi два игрока локальная партия"
+    },
+    {
+      "id": "cce-chess",
+      "title": "CCE — Close Chess Engine",
+      "description": "Играйте в шахматы против Stockfish 19 прямо в браузере. Выбор стороны и сложности, подсказки, оценка позиции, история ходов и экспорт PGN.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/chess.html",
+      "category": "chess",
+      "icon": "♟️",
+      "keywords": "cce close chess engine шахматы шахматный движок stockfish 19 игра анализ позиции подсказки"
+    },
+    {
+      "id": "close-lab",
+      "title": "CLOSE // LAB",
+      "description": "Визуальный конструктор сайтов без программирования. Готовые шаблоны, секции, настройка дизайна, предпросмотр на телефоне и экспорт в HTML.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/lab.html",
+      "category": "tools",
+      "icon": "🧪",
+      "keywords": "close lab конструктор сайтов сайт без кода no-code визуальный редактор лендинг портфолио сайт для кафе экспорт html дизайн шаблоны"
+    },
+    {
+      "id": "close-gameforge",
+      "title": "CLOSE // GAMEFORGE",
+      "description": "Создавай собственные 2D-платформеры без программирования. Редактор уровней, монеты, враги, ловушки, темы мира, тест игры и экспорт в HTML.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/gameforge.html",
+      "category": "tools",
+      "icon": "🎮",
+      "keywords": "close gameforge конструктор игр 2d игра без кода game maker редактор уровней платформер пиксельная игра экспорт html"
+    },
+    {
+      "id": "neondesk",
+      "title": "NEON Desk",
+      "description": "Автономный терминал со 100 полноценными командами: расширенные расчёты, работа с числами, датами, текстом и JSON, виртуальные файлы, заметки, задачи, бюджет и конвертеры. Работает без API и интернета.",
+      "url": "https://arshinovseva13-ux.github.io/Terminal/",
+      "category": "tools",
+      "icon": "⚡",
+      "keywords": "neon desk терминал консоль командная строка заметки todo бюджет привычки конвертеры калькулятор"
+    },
+    {
+      "id": "kodex",
+      "title": "Kodex",
+      "description": "Редактор кода в браузере. Открывайте папки, переключайтесь между файлами, работайте с командами и встроенным терминалом.",
+      "url": "https://arshinovseva13-ux.github.io/Kodex/",
+      "category": "tools",
+      "icon": "⌨️",
+      "keywords": "kodex кодекс редактор кода vscode альтернатива ide"
+    },
+    {
+      "id": "calendar",
+      "title": "Календарь событий с пасхалками",
+      "description": "Интерактивный календарь с праздниками, бонусными датами и спрятанными сюрпризами. Найди все пасхалки!",
+      "url": "https://arshinovseva13-ux.github.io/calendar/",
+      "category": "tools",
+      "icon": "📅",
+      "keywords": "календарь событий пасхалки праздники бонусы calendar"
+    },
+    {
+      "id": "minigame-snake",
+      "title": "Змейка",
+      "description": "Классическая аркада: собирай яблоки, увеличивай змейку и побей свой рекорд.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/snake/",
+      "category": "games",
+      "icon": "🐍",
+      "keywords": "змейка мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-tetris",
+      "title": "Тетрис",
+      "description": "Собирай падающие фигуры в полные линии. Управление с клавиатуры и сенсорных кнопок.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/tetris/",
+      "category": "games",
+      "icon": "🧱",
+      "keywords": "тетрис мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-arkanoid",
+      "title": "Арканоид",
+      "description": "Отбивай мяч платформой, разбивай блоки и проходи уровень.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/arkanoid/",
+      "category": "games",
+      "icon": "🟣",
+      "keywords": "арканоид мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-memory",
+      "title": "Память",
+      "description": "Тренируй память: открывай карточки и находи восемь одинаковых пар.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/memory/",
+      "category": "games",
+      "icon": "🧠",
+      "keywords": "память мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-simon",
+      "title": "Сигнал",
+      "description": "Запоминай последовательность цветов и повторяй её. Каждый раунд сложнее.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/simon/",
+      "category": "games",
+      "icon": "🎛️",
+      "keywords": "сигнал мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-reaction",
+      "title": "Тест реакции",
+      "description": "Проверь скорость реакции и соревнуйся со своим лучшим результатом.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/reaction/",
+      "category": "games",
+      "icon": "⚡",
+      "keywords": "тест реакции мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-connect4",
+      "title": "Четыре в ряд",
+      "description": "Стратегическая игра для двух игроков: собери четыре фишки подряд.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/connect4/",
+      "category": "games",
+      "icon": "🔴",
+      "keywords": "четыре в ряд мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-wordle",
+      "title": "Слово за 6 попыток",
+      "description": "Угадай русское слово из пяти букв за шесть попыток.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/wordle/",
+      "category": "games",
+      "icon": "🔤",
+      "keywords": "слово за 6 попыток мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-sudoku",
+      "title": "Судоку",
+      "description": "Классическая числовая головоломка с проверкой решения.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/sudoku/",
+      "category": "games",
+      "icon": "🔢",
+      "keywords": "судоку мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "minigame-tower",
+      "title": "Башня",
+      "description": "Останавливай движущиеся блоки и строй башню как можно выше.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/minigames/tower/",
+      "category": "games",
+      "icon": "🏗️",
+      "keywords": "башня мини игра аркада головоломка closeapps"
+    },
+    {
+      "id": "games",
+      "title": "Игровой зал",
+      "description": "Все игры хаба в одном месте. Монеты за победы, статистика и рейтинг. Выбирай игру и играй прямо в браузере!",
+      "url": "https://arshinovseva13-ux.github.io/games/",
+      "category": "games",
+      "icon": "🎮",
+      "keywords": "игровой зал games мини-игры игры браузер аркада монеты статистика рейтинг"
+    },
+    {
+      "id": "crossword",
+      "title": "Конструктор Кроссвордов",
+      "description": "Создавайте и разгадывайте кроссворды онлайн. Простой интерфейс, экспорт и печать.",
+      "url": "https://arshinovseva13-ux.github.io/-/",
+      "category": "education",
+      "icon": "🧩",
+      "keywords": "конструктор кроссвордов crossword"
+    },
+    {
+      "id": "tictactoe",
+      "title": "Крестики Нолики",
+      "description": "Классическая игра для двух игроков. Минималистичный дизайн, быстрый старт.",
+      "url": "https://arshinovseva13-ux.github.io/Krestiki-Noliki/",
+      "category": "games",
+      "icon": "❌",
+      "keywords": "крестики нолики tic tac toe игра"
+    },
+    {
+      "id": "pong",
+      "title": "Пинг-Понг",
+      "description": "Классическая аркадная игра. Два игрока, две ракетки, один мяч — простота и азарт.",
+      "url": "https://arshinovseva13-ux.github.io/Pong/",
+      "category": "games",
+      "icon": "🏓",
+      "keywords": "пинг понг pong игра"
+    },
+    {
+      "id": "mafia",
+      "title": "Мафия",
+      "description": "Классическая социальная игра на дедукцию и логику. Вычисли мафию среди мирных жителей!",
+      "url": "https://arshinovseva13-ux.github.io/Mafia1/",
+      "category": "games",
+      "icon": "🕵️",
+      "keywords": "мафия mafia игра социальная детектив"
+    },
+    {
+      "id": "compiler",
+      "title": "Компилятор HTML / CSS / JS",
+      "description": "Пишите и тестируйте код прямо в браузере. Поддержка HTML, CSS и JavaScript.",
+      "url": "https://arshinovseva13-ux.github.io/Compiler/",
+      "category": "tools",
+      "icon": "💻",
+      "keywords": "компилятор compiler html css javascript код"
+    },
+    {
+      "id": "converter",
+      "title": "Конвертер файлов",
+      "description": "Преобразование файлов между различными форматами. Быстро, точно, удобно.",
+      "url": "https://arshinovseva13-ux.github.io/Converter/",
+      "category": "tools",
+      "icon": "🔄",
+      "keywords": "конвертер converter файлы документы"
+    },
+    {
+      "id": "vacation",
+      "title": "Рекомендации по отпуску",
+      "description": "Персональные рекомендации для идеального отпуска. Куда поехать, что посмотреть, как спланировать.",
+      "url": "https://arshinovseva13-ux.github.io/Recomendation/",
+      "category": "other",
+      "icon": "🏖️",
+      "keywords": "рекомендации отпуск путешествия отдых"
+    },
+    {
+      "id": "expenses",
+      "title": "Менеджер расходов",
+      "description": "Учёт доходов и расходов. Контролируйте бюджет, анализируйте траты и планируйте финансы.",
+      "url": "https://arshinovseva13-ux.github.io/Menedjer/",
+      "category": "tools",
+      "icon": "💰",
+      "keywords": "менеджер расходов expenses бюджет финансы деньги"
+    },
+    {
+      "id": "saper",
+      "title": "Сапёр",
+      "description": "Классическая логическая игра. Открывайте клетки, избегайте мин и тренируйте внимательность.",
+      "url": "https://arshinovseva13-ux.github.io/Saper/",
+      "category": "games",
+      "icon": "💣",
+      "keywords": "сапер saper minesweeper игра головоломка"
+    },
+    {
+      "id": "close-ai",
+      "title": "Close AI",
+      "description": "ИИ-помощник для вопросов, идей, текстов и программирования. Подключи совместимый AI API в настройках — ключ останется в браузере на твоём устройстве.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/ai.html",
+      "category": "tools",
+      "icon": "🤖",
+      "keywords": "close ai искусственный интеллект нейросеть чат помощник ответы вопросы генерация текста код"
+    },
+    {
+      "id": "camera",
+      "title": "Камера",
+      "description": "Камера телефона или компьютера прямо в браузере. Делай снимки, переключай камеры и скачивай фотографии на своё устройство.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/camera.html",
+      "category": "tools",
+      "icon": "📷",
+      "keywords": "камера фото фотография снимок webcam camera selfie телефон компьютер"
+    },
+    {
+      "id": "close-quest",
+      "title": "CLOSE // QUEST",
+      "description": "Интерактивный квест по вселенной CloseApps: 12 загадок, фрагменты кода, сохранение прогресса, секретный финал и персональный сертификат.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/quest.html",
+      "category": "games",
+      "icon": "🔐",
+      "keywords": "close quest квест загадки тайна дело 12 секретный архив фрагменты кода награда сертификат исследователь пасхалки расследование"
+    },
+    {
+      "id": "sonora-music",
+      "title": "SONORA — Музыкальная лаборатория",
+      "description": "Набор инструментов музыканта: метроном, генератор нот, справочник аккордов, транспонировщик, круг квинт, таймер практики и тренажёр интервалов.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/music.html",
+      "category": "education",
+      "icon": "🎼",
+      "keywords": "sonora музыка музыкант музыкальная теория метроном тюнер настройка тон ноты аккорды гаммы транспонирование круг квинт слух тренажер композитор"
+    },
+    {
+      "id": "close-code-school",
+      "title": "CLOSE CODE SCHOOL",
+      "description": "Футуристичная академия программирования: интерактивные уроки HTML, CSS и JavaScript, редактор кода с предпросмотром, задания, квизы, XP, уровни и достижения.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/code-school.html",
+      "category": "education",
+      "icon": "⌘",
+      "keywords": "close code school программирование обучение html css javascript js код редактор практические задания тесты викторины xp уровни достижения"
+    },
+    {
+      "id": "close-study",
+      "title": "Close Учёба",
+      "description": "Учебный помощник по математике: вычисления с объяснением, линейные и квадратные уравнения, дроби, проценты, быстрые инструменты и мини-тренировка.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/close-study.html",
+      "category": "tools",
+      "icon": "📚",
+      "keywords": "close учёба учеба гдз школьный помощник математика алгебра уравнения дроби проценты среднее арифметическое таблица умножения тренажёр контрольная"
+    },
+    {
+      "id": "close-mem-studio",
+      "title": "Close Мем Студия",
+      "description": "Создавай мемы из своих изображений или цветных шаблонов: подписи, перетаскивание текста, настройка шрифта и экспорт PNG.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/mem-studio.html",
+      "category": "tools",
+      "icon": "😂",
+      "keywords": "close мем студия мемы генератор мемов подписи фото картинка шаблоны png экспорт текст приколы"
+    },
+    {
+      "id": "beatforge",
+      "title": "BeatForge",
+      "description": "Музыкальная студия в браузере: драм-секвенсор на 16 шагов, синтезатор мелодий, пресеты, BPM, свинг, микшер и экспорт проектов.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/beatforge.html",
+      "category": "other",
+      "icon": "♫",
+      "keywords": "beatforge музыка битмейкинг секвенсор драм машина синтезатор электронная музыка продюсер ритм мелодия bpm аудио студия"
+    },
+    {
+      "id": "close-os",
+      "title": "CLOSE OS — юбилейная система №20",
+      "description": "Футуристичная веб-ОС CloseApps: рабочий стол с окнами, док, терминал, заметки, калькулятор, настройки и запуск приложений.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/close-os.html",
+      "category": "tools",
+      "icon": "✦",
+      "keywords": "close os операционная система рабочий стол окна терминал файлы заметки калькулятор темы приложения юбилей"
+    },
+    {
+      "id": "noteflow",
+      "title": "NoteFlow",
+      "description": "Умные заметки и списки дел: создание, редактирование, поиск и сохранение в браузере.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/noteflow.html",
+      "category": "tools",
+      "icon": "✍️",
+      "keywords": "noteflow заметки задачи список дел блокнот текст поиск"
+    },
+    {
+      "id": "focustime",
+      "title": "FocusTime",
+      "description": "Таймер Pomodoro с настраиваемыми интервалами фокуса и отдыха, статистикой сессий и звуковым сигналом.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/focustime.html",
+      "category": "tools",
+      "icon": "◷",
+      "keywords": "focustime таймер помодоро фокус учёба работа перерыв"
+    },
+    {
+      "id": "konverter-plus",
+      "title": "Конвертер+",
+      "description": "Перевод единиц длины, массы, площади, объёма, скорости и температуры.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/konverter-plus.html",
+      "category": "tools",
+      "icon": "⇄",
+      "keywords": "конвертер плюс единицы длина масса площадь объём скорость температура"
+    },
+    {
+      "id": "memorix",
+      "title": "Memorix",
+      "description": "Карточки для запоминания слов и терминов: собственные наборы, проверка ответа и отметки выученного.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/memorix.html",
+      "category": "education",
+      "icon": "🧠",
+      "keywords": "memorix карточки запоминание слова термины повторение тест"
+    },
+    {
+      "id": "moy-den",
+      "title": "Мой день",
+      "description": "Персональная панель с часами, задачами, заметкой и быстрыми ссылками на нужные сайты.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/moy-den.html",
+      "category": "tools",
+      "icon": "☀️",
+      "keywords": "мой день панель задачи заметки часы быстрые ссылки планировщик"
+    },
+    {
+      "id": "halloween-last-night",
+      "title": "HALLOWEEN: Последняя ночь",
+      "description": "Хэллоуинское хоррор-приключение: исследуй заброшенный дом, собирай три печати, разгадай тайну и найди выход.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/halloween/",
+      "category": "games",
+      "icon": "🎃",
+      "keywords": "halloween хэллоуин хоррор приключение страшная история заброшенный дом загадки печати фонарик интерактивная игра"
+    },
+    {
+      "id": "close-simulator",
+      "title": "CLOSE SIMULATOR",
+      "description": "Интерактивная лаборатория: космос, физика, электрические цепи и экосистемы с управляемыми параметрами.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closesimulator/",
+      "category": "tools",
+      "icon": "🪐",
+      "keywords": "close simulator симулятор космос физика электричество экосистема лаборатория эксперименты"
+    },
+    {
+      "id": "close-reality",
+      "title": "CLOSE REALITY",
+      "description": "Исследуй нестабильное измерение: меняй слои реальности, сканируй аномалии и собирай фрагменты скрытого мира.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closereality/",
+      "category": "games",
+      "icon": "🌀",
+      "keywords": "close reality 3d пространство измерение аномалии портал исследование reality game интерактивная реальность"
+    },
+    {
+      "id": "close-automation",
+      "title": "CLOSE AUTOMATION",
+      "description": "Визуальная студия автоматизации: собирай сценарии из блоков, соединяй действия и условия, запускай цепочки и смотри журнал выполнения.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closeautomation/",
+      "category": "tools",
+      "icon": "⌘",
+      "keywords": "close automation автоматизация workflow сценарии визуальный редактор блоки триггеры условия переменные задержки автоматизировать процессы"
+    },
+    {
+      "id": "closepalette",
+      "title": "Close Palette",
+      "description": "Генератор гармоничных цветовых палитр с закреплением оттенков и копированием HEX-кодов.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closepalette/",
+      "category": "tools",
+      "icon": "🎨",
+      "keywords": "палитра цвета дизайн HEX color palette генератор цветовых сочетаний"
+    },
+    {
+      "id": "closepassword",
+      "title": "Close Password",
+      "description": "Создавай случайные пароли, выбирай длину и наборы символов, оценивай сложность.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closepassword/",
+      "category": "tools",
+      "icon": "🔐",
+      "keywords": "генератор паролей безопасность случайные символы пароль"
+    },
+    {
+      "id": "closerandom",
+      "title": "Close Random",
+      "description": "Случайные числа, выбор из списка вариантов и броски одного или двух кубиков.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closerandom/",
+      "category": "tools",
+      "icon": "🎲",
+      "keywords": "рандом случайное число выбрать вариант кубик бросок"
+    },
+    {
+      "id": "closedate",
+      "title": "Close Date",
+      "description": "Калькулятор разницы между датами и вычисление даты через заданное число дней.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closedate/",
+      "category": "tools",
+      "icon": "📅",
+      "keywords": "калькулятор дат разница дней прибавить дни календарь"
+    },
+    {
+      "id": "closetype",
+      "title": "Close Type",
+      "description": "Счётчик символов и слов, уникальные слова, строки, время чтения и скорость печати.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closetype/",
+      "category": "tools",
+      "icon": "⌨️",
+      "keywords": "анализ текста символы слова скорость печати слов в минуту"
+    },
+    {
+      "id": "closecounter",
+      "title": "Close Counter",
+      "description": "Счётчик повторений и очков с шагом изменения, отменой и сохранением.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closecounter/",
+      "category": "tools",
+      "icon": "➕",
+      "keywords": "счётчик клики повторения очки шаг сохранить"
+    },
+    {
+      "id": "closecontrast",
+      "title": "Close Contrast",
+      "description": "Проверка контрастности цветов интерфейса по рекомендациям WCAG.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closecontrast/",
+      "category": "tools",
+      "icon": "◐",
+      "keywords": "контраст цветов доступность WCAG цвет текста фон"
+    },
+    {
+      "id": "closejson",
+      "title": "Close JSON",
+      "description": "Форматирование и проверка JSON, поиск синтаксических ошибок и сжатие данных.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closejson/",
+      "category": "tools",
+      "icon": "{ }",
+      "keywords": "JSON форматировщик валидатор проверка ошибок форматирование сжатие разработка данные"
+    },
+    {
+      "id": "closeinspect",
+      "title": "Close Inspect",
+      "description": "Локальный аудит HTML: структура документа, доступность, изображения, ссылки и частые ошибки.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closeinspect/",
+      "category": "tools",
+      "icon": "⌕",
+      "keywords": "HTML инспектор аудит сайта проверка разметки доступность изображения ссылки заголовки SEO frontend"
+    },
+    {
+      "id": "closedetective",
+      "title": "Close Detective",
+      "description": "Рабочее пространство для расследований: досье дел, база улик, карточки людей, доска связей, хронология событий и отчёты.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closedetective/",
+      "category": "tools",
+      "icon": "⌕",
+      "keywords": "close detective детектив расследование дела улики материалы подозреваемые свидетели доска связей хронология отчёты"
+    },
+    {
+      "id": "closelinks",
+      "title": "Хранитель ссылок",
+      "description": "Личная библиотека сайтов: папки, избранное, теги, заметки, поиск и резервное копирование.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/closelinks/",
+      "category": "tools",
+      "icon": "↗",
+      "keywords": "link keeper хранитель ссылок закладки избранное папки коллекции сайты адреса поиск теги заметки"
+    },
+    {
+      "id": "close-video-studio",
+      "title": "Close Video Studio",
+      "description": "Полноценный браузерный видеоредактор: многодорожечный монтаж, эффекты, фильтры, переходы, текст и экспорт видео.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/close-video-studio/",
+      "category": "tools",
+      "icon": "🎬",
+      "keywords": "close video studio видеоредактор монтаж видео аудио изображения таймлайн эффекты фильтры переходы экспорт mp4 webm"
+    },
+    {
+      "id": "placeholder-studio",
+      "title": "Placeholder Studio",
+      "description": "Конструктор страниц-заглушек для сайтов и скелетонов интерфейсов с настройкой внешнего вида, предпросмотром и экспортом HTML.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/placeholder-studio/",
+      "category": "tools",
+      "icon": "▧",
+      "keywords": "placeholder studio конструктор заглушек сайтов страница скоро откроется технические работы 404 скелетоны интерфейсов loading skeleton макеты html css"
+    },
+    {
+      "id": "game-2048",
+      "title": "2048",
+      "description": "Классическая числовая головоломка: объединяй одинаковые плитки и доберись до 2048.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/game-2048/",
+      "category": "games",
+      "icon": "🔢",
+      "keywords": "2048 игра головоломка числа объединение плиток"
+    },
+    {
+      "id": "fifteen",
+      "title": "Fifteen",
+      "description": "Классические пятнашки: передвигай плитки в пустую клетку и собери числа по порядку.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/fifteen/",
+      "category": "games",
+      "icon": "🔲",
+      "keywords": "fifteen пятнашки пятнадцать плитки числа головоломка игра"
+    },
+    {
+      "id": "close-clipboard",
+      "title": "Close Clipboard",
+      "description": "Личный хранитель буфера обмена: история текстовых фрагментов, поиск, закрепление, копирование и резервное копирование.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/clipboard-keeper/",
+      "category": "tools",
+      "icon": "▤",
+      "keywords": "close clipboard буфер обмена хранитель история скопированного текста фрагменты закрепить копировать вставить заметки"
+    },
+    {
+      "id": "close-comic",
+      "title": "Close Comic",
+      "description": "Редактор комиксов: создавай сцены, добавляй персонажей и диалоги, оформляй панели и экспортируй готовую страницу в PNG.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/close-comic/",
+      "category": "other",
+      "icon": "💬",
+      "keywords": "close comic комиксы конструктор редактор историй персонажи панели диалоги реплики экспорт png"
+    },
+    {
+      "id": "close-ai-studio",
+      "title": "Close AI Studio",
+      "description": "Единое пространство для работы с ИИ-моделями: чат, выбор доступных моделей, история диалогов и подключение собственного API-ключа. Ключ хранится только в памяти вкладки.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/close-ai-studio/",
+      "category": "tools",
+      "icon": "✦",
+      "keywords": "close ai studio искусственный интеллект нейросети модели чат opus proxy api промпты история диалогов"
+    },
+    {
+      "id": "close-keyvault",
+      "title": "Close KeyVault",
+      "description": "Личное зашифрованное хранилище API-ключей и токенов: мастер-пароль, AES-GCM, поиск, копирование, редактирование и зашифрованные резервные копии.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/keyvault/",
+      "category": "tools",
+      "icon": "🔐",
+      "keywords": "close keyvault хранитель api ключей токены секреты шифрование aes gcm мастер пароль локальное хранилище резервная копия"
+    },
+    {
+      "id": "1111-celebration",
+      "title": "11.11 — Праздник чудес",
+      "description": "Праздничное интерактивное приложение: 11 сюрпризов, пожелания, охота за звёздами и создание открыток.",
+      "url": "https://arshinovseva13-ux.github.io/CloseApps/special/11-11/",
+      "category": "other",
+      "icon": "🎉",
+      "keywords": "11.11 праздник чудес праздничное приложение подарки сюрпризы открытки мини игры охота за звездами ноябрь"
+    }
+  ]
+}
