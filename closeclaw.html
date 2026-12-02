@@ -257,12 +257,20 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   if(first>=0&&last>first){try{return JSON.parse(cleaned.slice(first,last+1))}catch(_){}}
   return {answer:cleaned,apps:[]};
  }
- function renderAssistantReply(target,raw,candidates){
+ function renderAssistantReply(target,raw,candidates,userQuery){
   const parsed=parseAssistantReply(raw);
   target.textContent=typeof parsed.answer==='string'?parsed.answer:String(raw||'');
   const validIds=new Map(candidates.map(a=>[a.id,a]));
   const chosen=Array.isArray(parsed.apps)?parsed.apps.slice(0,3):[];
   const valid=chosen.map(item=>({app:validIds.get(item&&item.id),reason:item&&typeof item.reason==='string'?item.reason:''})).filter(x=>x.app);
+  // Exact title matches from the catalogue take precedence over a model's mistaken rejection.
+  const queryTokens=new Set(normWords(userQuery));
+  const exactTitleMatch=candidates.find(app=>(app.titleTokens||normWords(app.title)).length>0&&(app.titleTokens||normWords(app.title)).every(token=>queryTokens.has(token)));
+  if(exactTitleMatch&&!valid.some(x=>x.app.id===exactTitleMatch.id)){
+   valid.unshift({app:exactTitleMatch,reason:'Название приложения напрямую совпадает с твоим запросом. Это приложение уже есть в каталоге CloseApps.'});
+   if(valid.length>3)valid.length=3;
+   target.textContent='Да, такой конструктор есть в CloseApps — «'+exactTitleMatch.title+'».';
+  }
   if(valid.length){
    const wrap=document.createElement('div');wrap.className='app-results';
    valid.forEach(({app,reason})=>{
@@ -314,7 +322,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    }
    const reply=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
    if(!reply)throw new Error(provider+' вернул пустой ответ');
-   const plain=renderAssistantReply(answer,reply,candidates);
+   const plain=renderAssistantReply(answer,reply,candidates,text);
    history=history.concat({role:'user',content:text},{role:'assistant',content:plain});
    counter.textContent=history.length/2+' обменов';status('Ответ получен · '+provider+' · '+(data.model||'модель auto'));
   }catch(e){answer.textContent='Не удалось выполнить поиск или получить ответ: '+e.message+'\\nПопробуй ещё раз позже.';status('Ошибка поиска/запроса',true)}
