@@ -165,23 +165,27 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  async function loadCatalogue(){
   const info=document.getElementById('catalogueInfo');
   try{
-   const url=new URL('index.html',window.location.href);
-   const r=await fetch(url.href,{cache:'no-store'});
-   if(!r.ok)throw new Error('HTTP '+r.status);
-   const html=await r.text();
-   const doc=new DOMParser().parseFromString(html,'text/html');
-   appCatalogue=Array.from(doc.querySelectorAll('.app-link, .article-link[data-id="1111-celebration"]')).map(el=>{
-    const title=el.getAttribute('data-title')||(el.querySelector('.link-title')?.textContent||'').trim();
-    const desc=el.getAttribute('data-desc')||(el.querySelector('.link-desc')?.textContent||'').trim();
-    const rawUrl=el.getAttribute('data-url')||el.getAttribute('href')||'';
-    let appUrl='';try{const u=new URL(rawUrl,url.href);if(['http:','https:'].includes(u.protocol))appUrl=u.href}catch(_){}
-    return {id:el.getAttribute('data-id')||'',title,desc,search:el.getAttribute('data-search')||'',url:appUrl,category:el.getAttribute('data-category')||'',icon:el.getAttribute('data-icon')||'🧩'};
+   const url=new URL('data/closeapps-catalog.json',window.location.href);
+   const response=await fetch(url.href,{cache:'no-store'});
+   if(!response.ok)throw new Error('JSON HTTP '+response.status);
+   const payload=await response.json();
+   if(!payload||!Array.isArray(payload.apps))throw new Error('Некорректный формат JSON-каталога');
+   appCatalogue=payload.apps.map(item=>{
+    let appUrl='';
+    try{const u=new URL(item.url,window.location.href);if(['http:','https:'].includes(u.protocol))appUrl=u.href}catch(_){}
+    return {
+     id:String(item.id||''),title:String(item.title||''),
+     desc:String(item.description||''),search:String(item.keywords||''),
+     url:appUrl,category:String(item.category||''),
+     icon:String(item.icon||'🧩')
+    };
    }).filter(x=>x.id&&x.title&&x.url);
-   if(!appCatalogue.length)throw new Error('В каталоге не найдены приложения');
+   if(appCatalogue.length!==68)throw new Error('Ожидалось 68 приложений, загружено '+appCatalogue.length);
    appCatalogue.forEach(a=>{a.titleTokens=normWords(a.title);a.descTokens=normWords(a.desc);a.searchTokens=normWords(a.search)});
-   info.textContent='Каталог подключён · '+appCatalogue.length+' приложений · подготовка поиска по исходному коду…';
+   info.textContent='JSON-каталог подключён · '+appCatalogue.length+' приложений · подготовка поиска по исходному коду…';
   }catch(e){
-   appCatalogue=[];info.textContent='Не удалось подключить каталог приложений: '+e.message;
+   appCatalogue=[];
+   info.textContent='Не удалось загрузить JSON-каталог: '+e.message;
   }
  }
  async function fetchAppSource(app){
