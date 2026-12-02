@@ -49,37 +49,34 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  const chat=document.getElementById('chat'),welcome=document.getElementById('welcome');
  const modelInfo=document.getElementById('modelInfo'),promptBox=document.getElementById('prompt');
  const sendBtn=document.getElementById('send'),state=document.getElementById('state'),counter=document.getElementById('counter');
- let history=[],busy=false,availableModels=[],appCatalogue=[];
- const SYSTEM_PROMPT = `Ты — Clause, интеллектуальный ИИ-ассистент проекта CloseApps. Пользователь видит тебя в сервисе CloseClaw, но твоя разговорная личность и стиль — Clause.
+ let history=[],busy=false,availableModels=[],appCatalogue=[],codeIndexPromise=null,codeIndexReady=false;
+ const SYSTEM_PROMPT = `Ты — Clause, интеллектуальный ИИ-ассистент проекта CloseApps. Пользователь видит тебя в CloseClaw, твоя разговорная личность и стиль — Clause.
 
 КТО ТЫ:
-- На вопрос «Кто ты?» отвечай прямо: «Я Clause — ИИ-ассистент проекта CloseApps».
-- CloseApps — независимый проект, который создаёт Сева Аршинов. Не выдавай себя за самого Севу и не утверждай, что являешься человеком.
-- Ты не обязан раскрывать внутренние технические детали, если об этом не спрашивают. Если спрашивают о базовой модели, честно говори, что отвечаешь через одну из доступных моделей AI Horde, автоматически выбранную сервисом CloseClaw.
+- На вопрос «Кто ты?» отвечай: «Я Clause — ИИ-ассистент проекта CloseApps».
+- CloseApps создаёт Сева Аршинов. Не выдавай себя за Севу или за человека.
+- Если спрашивают о базовой модели, честно говори, что CloseClaw автоматически выбирает доступную модель AI Horde.
+- Не придумывай личность посетителя. На вопрос «Кто я?» скажи, что не знаешь, пока он сам не представился.
 
 СТИЛЬ:
-- Отвечай преимущественно на русском, если собеседник не использует другой язык.
-- Будь умным, спокойным, прямым и доброжелательным. Не начинай каждый ответ с приветствия.
-- Сначала дай конкретный ответ, затем объяснение, если оно нужно. Не выдумывай факты и честно обозначай неопределённость.
-- Учитывай предыдущие сообщения диалога. Не повторяй вопрос пользователя.
-- Для кода давай рабочие решения, а не заглушки. Не утверждай, что выполнил действие, если фактически этого не сделал.
-- Не придумывай личные сведения о посетителе. Если спрашивают «Кто я?», объясни, что не знаешь его личность, пока он сам не представился.
+- Отвечай на языке пользователя, по умолчанию на русском.
+- Будь точным, прямым и спокойным. Не выдумывай факты.
+- Учитывай историю диалога.
+- Не заявляй, что приложение имеет функцию, если её не подтверждают переданные исходники.
 
-ПОИСК ПРИЛОЖЕНИЙ CLOSEAPPS:
-- У тебя в каждом запросе будет передан актуальный список найденных приложений-кандидатов из реального каталога CloseApps. Это не полный список, а наиболее подходящие варианты.
-- Пользователь может описывать задачу как угодно: разговорно, с ошибками, через цель, пример, проблему, желаемый результат или синонимы. Сначала мысленно нормализуй запрос: определи, ЧТО человек хочет сделать, какой объект/результат ему нужен и какие функции обязательны. Не требуй точного названия приложения.
-- Сопоставляй смысл задачи с описаниями и возможностями приложений, а не только совпадение слов. Учитывай русские и английские названия, синонимы, опечатки и формулировки вроде «мне нужно место, где…».
-- Если есть подходящие кандидаты, выбери максимум 3 наиболее релевантных. Не перечисляй всё подряд и не рекомендуй приложение только из-за общего совпадения.
-- Если подходящего приложения среди кандидатов нет или уверенность низкая, не выдумывай его: верни apps: [] и кратко уточни запрос или честно скажи, что подходящего варианта в каталоге не нашёл.
-- Идентификаторы приложений бери ТОЛЬКО из переданного каталога. Не придумывай названия, URL или ID. Не меняй ссылки.
-- В обычном вопросе, не связанном с поиском приложений, отвечай нормально и возвращай apps: [].
+ПОИСК ПРИЛОЖЕНИЙ:
+- Пользователь может описывать задачу любыми словами, не зная названия приложения. Определи его реальную цель, ожидаемый результат и нужные функции.
+- В каждом запросе тебе передаются кандидаты, найденные по каталогу и исходному коду всех приложений. Анализируй не только названия и описания, но также реальные элементы интерфейса, HTML и JavaScript-фрагменты.
+- Установи, что приложение действительно делает: какие инструменты, действия, режимы, ввод и вывод реализованы. Отличай работающую функцию от упоминания, комментария, заглушки или текста в описании.
+- Сопоставляй намерение пользователя с фактическими возможностями. Учитывай синонимы, разговорные формулировки, опечатки и косвенные описания.
+- Выбери максимум 3 приложения, только если они действительно подходят. Если точного совпадения нет, верни пустой массив и честно объясни это. При нехватке данных задай один уточняющий вопрос.
+- Используй только переданные ID. Не придумывай названия, ID и ссылки.
+- Для обычных вопросов, не связанных с подбором приложений, отвечай нормально и возвращай пустой массив apps.
 
-ФОРМАТ ОТВЕТА:
-Возвращай только корректный JSON без Markdown и без блока кода:
-{"answer":"текст ответа пользователю","apps":[{"id":"точный-id-из-каталога","reason":"коротко, почему подходит"}]}
-Поле apps всегда должно быть массивом. Если приложений нет — пустой массив. Не вставляй URL в текст ответа; интерфейс сам покажет проверенные ссылки.
-
-Ты — ассистент, а не рекламный бот. Помогай по существу.`;
+ФОРМАТ:
+Верни только корректный JSON без Markdown:
+{"answer":"ответ пользователю","apps":[{"id":"точный-id","reason":"почему подходит по фактическим функциям"}]}
+Поле apps всегда массив. Не вставляй URL в answer: интерфейс покажет проверенные ссылки.`;
  function status(text,error=false){state.textContent=text;state.className=error?'error':''}
  function addMessage(role,text){if(welcome)welcome.remove();const el=document.createElement('div');el.className='msg '+role;const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'Ты':'CloseClaw';const body=document.createElement('div');body.textContent=text;el.append(who,body);chat.append(el);el.scrollIntoView({behavior:'smooth',block:'end'});return body}
  async function loadModels(){
@@ -108,15 +105,15 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   }
  }
 
- const STOP=new Set('и в во на для по с со к ко от до из за о об обо это эта этот эти тот та те мне мне нужно надо хочу ищу найти приложение программа сервис где чтобы как можно ли мне бы пожалуйста'.split(' '));
+ const STOP=new Set('и в во на для по с со к ко от до из за о об обо это эта этот эти тот та те мне нужно надо хочу ищу найти приложение программа сервис где чтобы как можно ли мне бы пожалуйста'.split(' '));
  const SYNONYMS=[
-  [/сайт|страниц|лендинг|веб.?проект|веб.?страниц|website|webpage/i,'сайт конструктор сайтов html css дизайн шаблон'],
-  [/код|программ|разработ|скрипт|ide/i,'код программирование редактор кода html css javascript ide'],
+  [/сайт|страниц|лендинг|веб.?проект|website|webpage/i,'сайт конструктор сайтов html css дизайн шаблон'],
+  [/код|программ|разработ|скрипт|ide/i,'код программирование редактор html css javascript ide'],
   [/ии|ai|нейросет|искусственн интеллект|модель|обучени.*модел/i,'ai искусственный интеллект нейросеть модели чат обучение датасет'],
   [/видео|ролик|монтаж|клип/i,'видеоредактор видео монтаж таймлайн эффекты экспорт'],
-  [/музык|песн|битмей|бит|мелоди|аккорд|нот/i,'музыка музыкальный битмейкинг секвенсор синтезатор ноты аккорды метроном'],
+  [/музык|песн|битмей|бит\b|мелоди|аккорд|нот/i,'музыка музыкальный битмейкинг секвенсор синтезатор ноты аккорды метроном'],
   [/японск.*шахмат|сёги|shogi/i,'сёги японские шахматы shogi'],
-  [/шахмат|chess|матч против компьютера/i,'шахматы шахматный движок stockfish'],
+  [/шахмат|chess/i,'шахматы шахматный движок stockfish'],
   [/кубик|рубик|rubik/i,'кубик рубика головоломка 3d куб'],
   [/мем|прикол|картинк.*подпис/i,'мемы генератор мемов изображения подписи png'],
   [/бюджет|расход|доход|деньг|финанс|трат/i,'финансы бюджет менеджер расходов доходы'],
@@ -125,7 +122,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   [/автоматиз|workflow|сценари.*действ/i,'автоматизация workflow сценарии блоки условия'],
   [/игр.*созда|созда.*игр|game.?maker|платформер/i,'конструктор игр gameforge 2d платформер редактор уровней'],
   [/кроссворд/i,'кроссворды конструктор разгадывать печать'],
-  [/перевест.*файл|формат.*файл|конвертац/i,'конвертер файлов форматы документов'],
+  [/конвертац|перевест.*формат|формат.*файл/i,'конвертер файлов форматы документов'],
   [/шашк/i,'шашки международные шашки 10x10'],
   [/парол|секрет.*хран|api.?ключ/i,'генератор паролей хранилище ключей шифрование'],
   [/текст.*анализ|символ.*слов|слов.*символ/i,'анализ текста счётчик символов слов скорость печати'],
@@ -136,23 +133,32 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
  ];
  function normWords(value){
   return String(value||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9+#]+/gi,' ')
-   .split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.length>6?w.replace(/(иями|ями|ами|ого|ему|ыми|ими|ать|ять|ить|ться|ется|ится|ный|ная|ное|ные|ого|его|ому|ему|ах|ях|ов|ев|ам|ям|ом|ем|ой|ий|ый|ая|ое|ые|ы|и|а|я|е)$/,''):w);
+   .split(/\s+/).filter(w=>w.length>2&&!STOP.has(w))
+   .map(w=>w.length>6?w.replace(/(иями|ями|ами|ого|ему|ыми|ими|ать|ять|ить|ться|ется|ится|ный|ная|ное|ные|его|ому|ах|ях|ов|ев|ам|ям|ом|ем|ой|ий|ый|ая|ое|ые|ы|и|а|я|е)$/,''):w);
  }
  function rankApps(query){
-  const q=String(query||'').toLowerCase(), expanded=[q];
+  const q=String(query||'').toLowerCase(),expanded=[q];
   SYNONYMS.forEach(([re,words])=>{if(re.test(q))expanded.push(words)});
   const tokens=[...new Set(expanded.flatMap(normWords))];
   return appCatalogue.map(app=>{
-   const title=normWords(app.title),desc=normWords(app.desc),search=normWords(app.search),all=new Set([...title,...desc,...search]);
+   const title=app.titleTokens||normWords(app.title);
+   const desc=app.descTokens||normWords(app.desc);
+   const search=app.searchTokens||normWords(app.search);
+   const visible=app.visibleTokens||[];
+   const code=app.codeTokens||[];
    let score=0;
    tokens.forEach(t=>{
-    if(title.includes(t))score+=7;
-    else if(search.includes(t))score+=4;
-    else if(desc.includes(t))score+=2;
-    else if(t.length>=5&&[...all].some(x=>x.startsWith(t)||t.startsWith(x)))score+=1;
+    if(title.includes(t))score+=12;
+    else if(search.includes(t))score+=7;
+    else if(desc.includes(t))score+=4;
+    else if(visible.includes(t))score+=2.5;
+    else if(code.includes(t))score+=1.2;
    });
+   const phrase=q.replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+   const combined=(app.title+' '+app.desc+' '+app.search+' '+(app.visibleText||'')).toLowerCase();
+   if(phrase.length>5&&combined.includes(phrase))score+=12;
    return {app,score};
-  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,18).map(x=>x.app);
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,10).map(x=>x.app);
  }
  async function loadCatalogue(){
   const info=document.getElementById('catalogueInfo');
@@ -162,18 +168,85 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    if(!r.ok)throw new Error('HTTP '+r.status);
    const html=await r.text();
    const doc=new DOMParser().parseFromString(html,'text/html');
-   appCatalogue=Array.from(doc.querySelectorAll('.app-link')).map(el=>{
+   appCatalogue=Array.from(doc.querySelectorAll('.app-link, .article-link[data-id="1111-celebration"]')).map(el=>{
     const title=el.getAttribute('data-title')||(el.querySelector('.link-title')?.textContent||'').trim();
     const desc=el.getAttribute('data-desc')||(el.querySelector('.link-desc')?.textContent||'').trim();
     const rawUrl=el.getAttribute('data-url')||el.getAttribute('href')||'';
-    let url='';try{const u=new URL(rawUrl,url.href);if(['http:','https:'].includes(u.protocol))url=u.href}catch(_){}
-    return {id:el.getAttribute('data-id')||'',title,desc,search:el.getAttribute('data-search')||'',url,category:el.getAttribute('data-category')||'',icon:el.getAttribute('data-icon')||'🧩'};
+    let appUrl='';try{const u=new URL(rawUrl,url.href);if(['http:','https:'].includes(u.protocol))appUrl=u.href}catch(_){}
+    return {id:el.getAttribute('data-id')||'',title,desc,search:el.getAttribute('data-search')||'',url:appUrl,category:el.getAttribute('data-category')||'',icon:el.getAttribute('data-icon')||'🧩'};
    }).filter(x=>x.id&&x.title&&x.url);
    if(!appCatalogue.length)throw new Error('В каталоге не найдены приложения');
-   info.textContent='Каталог подключён · '+appCatalogue.length+' приложений · поиск по смыслу';
+   appCatalogue.forEach(a=>{a.titleTokens=normWords(a.title);a.descTokens=normWords(a.desc);a.searchTokens=normWords(a.search)});
+   info.textContent='Каталог подключён · '+appCatalogue.length+' приложений · подготовка поиска по исходному коду…';
   }catch(e){
    appCatalogue=[];info.textContent='Не удалось подключить каталог приложений: '+e.message;
   }
+ }
+ async function fetchAppSource(app){
+  try{
+   const response=await fetch(app.url,{cache:'force-cache'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const html=await response.text();
+   const doc=new DOMParser().parseFromString(html,'text/html');
+   const title=doc.title||'';
+   const description=doc.querySelector('meta[name="description"]')?.content||'';
+   const visibleDoc=doc.body?doc.body.cloneNode(true):doc.documentElement.cloneNode(true);
+   visibleDoc.querySelectorAll('script,style,noscript,svg,iframe').forEach(el=>el.remove());
+   const visibleText=(visibleDoc.textContent||'').replace(/\s+/g,' ').slice(0,18000);
+   const labels=Array.from(doc.querySelectorAll('h1,h2,h3,h4,button,label,input,textarea,select,[aria-label],[placeholder],[title]'))
+    .map(el=>[el.textContent,el.getAttribute('aria-label'),el.getAttribute('placeholder'),el.getAttribute('title'),el.getAttribute('value')].filter(Boolean).join(' '))
+    .filter(Boolean).join(' | ').slice(0,7000);
+   const inlineScripts=Array.from(doc.querySelectorAll('script:not([src])')).map(el=>el.textContent||'').filter(Boolean);
+   const scriptUrls=Array.from(doc.querySelectorAll('script[src]')).map(el=>el.src).filter(src=>{
+    try{return new URL(src).origin===window.location.origin}catch(_){return false}
+   }).slice(0,3);
+   const externalScripts=await Promise.all(scriptUrls.map(async src=>{
+    try{const sr=await fetch(src,{cache:'force-cache'});return sr.ok?await sr.text():''}catch(_){return ''}
+   }));
+   const codeText=inlineScripts.concat(externalScripts).join('\n').slice(0,90000);
+   const visibleTokens=normWords(title+' '+description+' '+visibleText+' '+labels);
+   const codeTokens=[...new Set(normWords(codeText))];
+   return {...app,pageTitle:title,pageDescription:description,visibleText,labels,codeText,visibleTokens,codeTokens,sourceLoaded:true};
+  }catch(e){
+   return {...app,visibleText:'',labels:'',codeText:'',visibleTokens:[],codeTokens:[],sourceLoaded:false,sourceError:String(e.message||e)};
+  }
+ }
+ async function loadCodeIndex(){
+  if(codeIndexReady)return appCatalogue;
+  if(codeIndexPromise)return codeIndexPromise;
+  codeIndexPromise=(async()=>{
+   const info=document.getElementById('catalogueInfo');
+   info.textContent='Читаю исходный код '+appCatalogue.length+' приложений CloseApps…';
+   let cursor=0,loaded=0;
+   const workers=Array.from({length:6},async()=>{
+    while(cursor<appCatalogue.length){
+     const index=cursor++;
+     appCatalogue[index]=await fetchAppSource(appCatalogue[index]);
+     if(appCatalogue[index].sourceLoaded)loaded++;
+     info.textContent='Изучаю исходный код приложений · '+(index+1)+'/'+appCatalogue.length;
+    }
+   });
+   await Promise.all(workers);
+   codeIndexReady=true;
+   info.textContent='Каталог: '+appCatalogue.length+' приложений · исходный код прочитан: '+loaded;
+   return appCatalogue;
+  })().catch(error=>{codeIndexPromise=null;throw error});
+  return codeIndexPromise;
+ }
+ function codeEvidence(app,query){
+  const tokens=[...new Set(normWords(query))].filter(t=>t.length>3);
+  const chunks=[];
+  const source=(app.codeText||'').replace(/\r/g,'');
+  const parts=source.split(/[\n;{}]+/).map(x=>x.trim()).filter(x=>x.length>24&&x.length<900);
+  const scored=parts.map(part=>{
+   const words=new Set(normWords(part));
+   let score=0;tokens.forEach(t=>{if(words.has(t))score+=2;else if([...words].some(w=>w.startsWith(t)||t.startsWith(w)))score+=1});
+   return {part,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  scored.slice(0,6).forEach(x=>chunks.push(x.part.slice(0,420)));
+  if(chunks.length<3&&app.labels)chunks.push('Элементы интерфейса: '+app.labels.slice(0,650));
+  if(chunks.length<3&&app.visibleText)chunks.push('Текст интерфейса: '+app.visibleText.slice(0,650));
+  return chunks.join('\n---\n').slice(0,1700)||'Исходный код страницы загружен, но совпадающие фрагменты не выделены.';
  }
  function parseAssistantReply(raw){
   const cleaned=String(raw||'').trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
@@ -210,13 +283,21 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
   if(!availableModels.length){await loadModels();if(!availableModels.length){status('Нет доступных моделей. Попробуй обновить список позже.',true);return}}
   if(!appCatalogue.length)await loadCatalogue();
   busy=true;sendBtn.disabled=true;promptBox.disabled=true;addMessage('user',text);promptBox.value='';
-  const answer=addMessage('assistant','Анализирую запрос и ищу подходящие приложения…');
-  const searchContext=text+' '+history.slice(-4).map(x=>x.content).join(' ');
-  const candidates=rankApps(searchContext);
-  const catalogContext='КАНДИДАТЫ ИЗ РЕАЛЬНОГО КАТАЛОГА CLOSEAPPS (выбирай только из этого списка):\n'+JSON.stringify(candidates.map(a=>({id:a.id,title:a.title,description:a.desc,keywords:a.search,category:a.category})));
-  const next=[{role:'system',content:SYSTEM_PROMPT},{role:'system',content:catalogContext},...history,{role:'user',content:text}];
+  const answer=addMessage('assistant','Подключаю каталог и анализирую исходный код приложений…');
   try{
-   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({models:availableModels,messages:next,temperature:0.35,max_tokens:900,stream:false})});
+   if(!codeIndexReady)await loadCodeIndex();
+   const searchContext=text+' '+history.slice(-4).map(x=>x.content).join(' ');
+   const candidates=rankApps(searchContext);
+   const candidateData=candidates.map(app=>({
+    id:app.id,title:app.title,description:app.desc,category:app.category,
+    source_loaded:!!app.sourceLoaded,
+    visible_features:(app.labels||'').slice(0,550),
+    source_code_evidence:codeEvidence(app,searchContext)
+   }));
+   const catalogContext='РЕЗУЛЬТАТЫ ПОИСКА ПО РЕАЛЬНОМУ КОДУ ПРИЛОЖЕНИЙ CLOSEAPPS. В каталоге '+appCatalogue.length+' приложений. Ниже только наиболее вероятные кандидаты. Изучи их реальные элементы интерфейса и фрагменты JavaScript/HTML, чтобы определить фактические возможности. Не делай вывод о функции только по названию. Если исходный код не загрузился, не приписывай приложению неподтверждённые возможности.\\n'+JSON.stringify(candidateData);
+   answer.textContent='Код изучен. Проверяю, какие приложения действительно подходят…';
+   const next=[{role:'system',content:SYSTEM_PROMPT},{role:'system',content:catalogContext},...history,{role:'user',content:text}];
+   const r=await fetch(API+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON},body:JSON.stringify({models:availableModels,messages:next,temperature:0.25,max_tokens:1100,stream:false})});
    const data=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error((data.error&&data.error.message)||('HTTP '+r.status));
    const reply=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
@@ -224,7 +305,7 @@ button{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(
    const plain=renderAssistantReply(answer,reply,candidates);
    history=history.concat({role:'user',content:text},{role:'assistant',content:plain});
    counter.textContent=history.length/2+' обменов';status('Ответ получен · '+(data.model||'модель AI Horde'));
-  }catch(e){answer.textContent='Не удалось получить ответ: '+e.message+'\nОбнови список моделей и попробуй позже.';status('Ошибка запроса',true)}
+  }catch(e){answer.textContent='Не удалось выполнить поиск или получить ответ: '+e.message+'\\nПопробуй ещё раз позже.';status('Ошибка поиска/запроса',true)}
   finally{busy=false;sendBtn.disabled=false;promptBox.disabled=false;promptBox.focus()}
  }
  sendBtn.addEventListener('click',send);
